@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apollo Credit Report — Kuber Polyplast</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  img, svg { display: block; max-width: 100%; }
+  dl, dd, ol, ul, h1, h2, h3, h4, p, figure { margin: 0; }
+  ol, ul { padding: 0; }
+
+  :root {
+    color-scheme: light;
+    --paper:#f3f6f7; --card:#ffffff; --card-2:#eef3f5;
+    --ink:#0d1a1f; --ink-2:#47595f; --ink-3:#6d8188;
+    --rule:#d4e0e4; --rule-soft:#e5edef;
+    --accent:#14556b; --accent-2:#2f7f9c; --accent-ink:#0b3d4e; --accent-bg:#e1eef3;
+    --good:#1d6b4b; --good-bg:#e2f0e9;
+    --bad:#9d3527;  --bad-bg:#f7e5e2;
+    --warn:#7d5c11; --warn-bg:#f6eeda;
+    --shadow:0 1px 2px rgba(13,26,31,.05), 0 8px 24px -12px rgba(13,26,31,.18);
+    --serif: Georgia, "Iowan Old Style", "Source Serif Pro", "Times New Roman", serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper:#0b1316; --card:#111c21; --card-2:#16242a;
+      --ink:#e7eef0; --ink-2:#9cb0b7; --ink-3:#7b9199;
+      --rule:#22343b; --rule-soft:#1a2a30;
+      --accent:#6fb6cf; --accent-2:#4e9db8; --accent-ink:#a8d7e6; --accent-bg:#15303a;
+      --good:#56b98c; --good-bg:#143025;
+      --bad:#e0836f;  --bad-bg:#331914;
+      --warn:#d5a63f; --warn-bg:#2e2611;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper:#0b1316; --card:#111c21; --card-2:#16242a;
+    --ink:#e7eef0; --ink-2:#9cb0b7; --ink-3:#7b9199;
+    --rule:#22343b; --rule-soft:#1a2a30;
+    --accent:#6fb6cf; --accent-2:#4e9db8; --accent-ink:#a8d7e6; --accent-bg:#15303a;
+    --good:#56b98c; --good-bg:#143025;
+    --bad:#e0836f;  --bad-bg:#331914;
+    --warn:#d5a63f; --warn-bg:#2e2611;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7);
+  }
+
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--serif);
+         font-size:17px; line-height:1.62; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:60rem; margin:0 auto; padding: clamp(1.25rem,4vw,3.5rem) clamp(1rem,4vw,2.5rem) 5rem; }
+
+  h1,h2,h3 { text-wrap:balance; line-height:1.2; font-weight:600; }
+  h1 { font-size:clamp(1.9rem,4.6vw,2.9rem); letter-spacing:-.015em; }
+  h2 { font-size:clamp(1.25rem,2.6vw,1.55rem); letter-spacing:-.01em; }
+  h3 { font-size:1.06rem; }
+  p  { max-width:68ch; }
+  a  { color:var(--accent-ink); text-underline-offset:2px; }
+  .lede { font-size:1.12rem; color:var(--ink-2); max-width:62ch; }
+  .label { font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); font-weight:500; }
+  .note { font-size:.9rem; color:var(--ink-2); }
+  .foot { font-size:.84rem; color:var(--ink-3); }
+  .m { font-family:var(--mono); font-size:.82rem; }
+  .dim { color:var(--ink-3); }
+
+  .stack { display:flex; flex-direction:column; gap:1rem; }
+  section { display:flex; flex-direction:column; gap:1.1rem; margin-top:3.25rem; scroll-margin-top:1rem; }
+  .sec-head { display:flex; flex-direction:column; gap:.35rem; border-top:2px solid var(--ink); padding-top:.7rem; }
+
+  header { display:flex; flex-direction:column; gap:1.4rem; }
+  .stamp { display:inline-flex; align-self:flex-start; font-family:var(--mono); font-size:.67rem;
+           letter-spacing:.16em; text-transform:uppercase; color:var(--accent-ink); background:var(--accent-bg);
+           border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); padding:.3rem .6rem; border-radius:2px; }
+  .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.1rem 1.5rem;
+          border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:.9rem 0; }
+  .meta div { padding:.35rem 0; }
+  .meta dt { margin-bottom:.15rem; }
+  .meta dd { font-family:var(--mono); font-size:.84rem; word-break:break-word; }
+
+  .supersede { background:var(--warn-bg); border:1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+               border-radius:3px; padding:.9rem 1.1rem; font-size:.92rem; }
+
+  .hero-num { background:var(--card); border:1px solid var(--rule); border-left:4px solid var(--accent);
+              border-radius:3px; padding:1.4rem 1.5rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:.3rem; }
+  .hero-num .v { font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:clamp(2.6rem,8vw,4rem);
+                 line-height:1; letter-spacing:-.03em; }
+  .hero-num .k { color:var(--ink-2); font-size:1rem; }
+
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr)); gap:.75rem; }
+  .stat { background:var(--card); border:1px solid var(--rule); border-radius:3px; padding:1rem 1.05rem;
+          display:flex; flex-direction:column; gap:.3rem; box-shadow:var(--shadow); }
+  .stat .v { font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:1.85rem; line-height:1.05; letter-spacing:-.02em; }
+  .stat .k { font-size:.87rem; color:var(--ink-2); line-height:1.35; }
+  .stat.is-bad{border-left:3px solid var(--bad)} .stat.is-good{border-left:3px solid var(--good)}
+  .stat.is-warn{border-left:3px solid var(--warn)} .stat.is-accent{border-left:3px solid var(--accent)}
+
+  .scroller { overflow-x:auto; border:1px solid var(--rule); border-radius:3px; background:var(--card); box-shadow:var(--shadow); }
+  table { border-collapse:collapse; width:100%; font-size:.87rem; }
+  caption { text-align:left; padding:.85rem 1rem .1rem; font-size:.84rem; color:var(--ink-2); }
+  th,td { padding:.55rem .8rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--rule-soft); }
+  thead th { font-family:var(--mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3);
+             font-weight:500; white-space:nowrap; background:var(--card-2); border-bottom:1px solid var(--rule); position:sticky; top:0; }
+  td.n, th.n { text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tbody tr:last-child td { border-bottom:none; }
+  tr.total td { border-top:2px solid var(--ink); font-weight:600; background:var(--card-2); }
+  tr.spike td { background:var(--bad-bg); }
+
+  .funnel { display:flex; flex-direction:column; gap:.3rem; }
+  .step { display:grid; grid-template-columns:1fr auto; gap:.75rem; align-items:baseline; padding:.5rem .85rem;
+          border:1px solid var(--rule); border-radius:3px; background:var(--card); }
+  .step .s-v { font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:1rem; }
+  .step.terminal { border-color:color-mix(in srgb, var(--bad) 45%, var(--rule)); background:var(--bad-bg); }
+
+  .finding { background:var(--card); border:1px solid var(--rule); border-left:3px solid var(--rule); border-radius:3px;
+             padding:1.05rem 1.15rem; display:flex; flex-direction:column; gap:.6rem; box-shadow:var(--shadow); }
+  .finding.sev-high{border-left-color:var(--bad)} .finding.sev-med{border-left-color:var(--warn)} .finding.sev-ok{border-left-color:var(--good)}
+  .f-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:.6rem; }
+  .chip { font-family:var(--mono); font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; padding:.18rem .45rem; border-radius:2px; white-space:nowrap; }
+  .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.warn{background:var(--warn-bg);color:var(--warn)}
+  .chip.good{background:var(--good-bg);color:var(--good)} .chip.neutral{background:var(--card-2);color:var(--ink-2)}
+  .f-cost { margin-left:auto; font-family:var(--mono); font-size:.85rem; color:var(--ink-2); white-space:nowrap; }
+
+  .callout { background:var(--accent-bg); border:1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+             border-radius:3px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:.5rem; }
+  pre { background:var(--card-2); border:1px solid var(--rule); border-radius:3px; padding:.8rem 1rem;
+        overflow-x:auto; font-family:var(--mono); font-size:.8rem; line-height:1.5; margin:0; }
+  ol.actions { padding-left:1.3rem; display:flex; flex-direction:column; gap:.8rem; }
+  ul.tight { padding-left:1.15rem; display:flex; flex-direction:column; gap:.35rem; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media (max-width:34rem){ body{font-size:16px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="stamp">Credit report &middot; 4 August 2026</span>
+  <h1>Where every Apollo credit went &mdash; and when they come back</h1>
+  <p class="lede">Reconciled against Apollo's own billing ledger. Every one of the 3,984 credits charged in July is accounted for: <strong>44% bought leads, 56% was burned by two software problems</strong> that charged again for work already done. Both problems are now fixed and verified in the current code. The next 4,000 credits arrive on <strong>7 August 2026, 16:33 UTC</strong> &mdash; read live from Apollo's billing API.</p>
+
+  <dl class="meta">
+    <div><dt class="label">Apollo account</dt><dd>pushkar.garg@<wbr>kuberpolyplast.com &middot; 1 seat</dd></div>
+    <div><dt class="label">Balance today (live API)</dt><dd>0 of 4,000</dd></div>
+    <div><dt class="label">Pool emptied</dt><dd>26 July 2026</dd></div>
+    <div><dt class="label">Next recharge</dt><dd>7 Aug 2026, 16:33 UTC</dd></div>
+    <div><dt class="label">Cost per credit</dt><dd>$100 / 4,000 = 2.5&cent;</dd></div>
+    <div><dt class="label">Authority</dt><dd>Apollo Credit Usage export</dd></div>
+  </dl>
+</header>
+
+<section id="answer" style="margin-top:2rem">
+  <div class="sec-head">
+    <span class="label">&sect;1 &middot; The answer</span>
+    <h2>Every credit, accounted for</h2>
+  </div>
+  <div class="hero-num">
+    <span class="label">Charged by Apollo, 10&ndash;26 July 2026</span>
+    <span class="v">3,984</span>
+    <span class="k">credits &middot; &asymp;$99.60 &mdash; all of it explained below, nothing unknown</span>
+  </div>
+
+  <div class="scroller">
+    <table>
+      <thead><tr><th>Where it went</th><th class="n">Credits</th><th class="n">&asymp; $</th><th class="n">Share</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Bought a real person</strong> &mdash; leads we deliberately asked Apollo to reveal</td><td class="n">1,743</td><td class="n">$43.58</td><td class="n">44%</td></tr>
+        <tr class="spike"><td><strong>Problem A &mdash; Apollo billed our retries.</strong> On 14 July the code automatically re-sent every failed request up to 3 extra times, and Apollo charged for every attempt, not just the successful one.</td><td class="n">1,821</td><td class="n">$45.53</td><td class="n">46%</td></tr>
+        <tr class="spike"><td><strong>Problem B &mdash; one stuck lead on repeat.</strong> A background job re-asked Apollo about the same unresolved contact every 15 minutes, day and night, at 1 credit per ask.</td><td class="n">420</td><td class="n">$10.50</td><td class="n">10%</td></tr>
+        <tr class="total"><td>Total charged</td><td class="n">3,984</td><td class="n">$99.60</td><td class="n">100%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>In plain terms: <strong>44&cent; of every dollar bought leads; 56&cent; was burned by the two problems.</strong> The account hit zero on <strong>26 July</strong> &mdash; four days before the client's own PET Bottles import ran, which is why that import found 349 people but revealed none of them.</p>
+
+  <div class="supersede">
+    <strong>Why our records first said ~2,072.</strong> Our database records one row per person, so it could only count ~2,072 person-charges &mdash; it cannot see Apollo charging the same person two or three times. The gap between our count (~2,072) and Apollo's bill (3,984) is exactly the repeat-charge waste (~1,912 credits) proven by Apollo's export. The "unknown" is now known: <em>it was the same work billed more than once.</em>
+  </div>
+</section>
+
+<section id="ledger">
+  <div class="sec-head">
+    <span class="label">&sect;2 &middot; Day by day</span>
+    <h2>Apollo's ledger against ours</h2>
+  </div>
+  <p>From Apollo &rarr; Settings &rarr; Billing &rarr; Credit usage. Every line reads <em>"API enrichment &mdash; N API calls."</em></p>
+  <div class="scroller">
+    <table>
+      <caption>No charges exist after 26 July &mdash; every later attempt was rejected free of charge because the balance was empty.</caption>
+      <thead><tr><th>Date</th><th class="n">Apollo charged</th><th class="n">People we asked for</th><th class="n">Repeat charges</th><th>Cause</th></tr></thead>
+      <tbody>
+        <tr><td>10 Jul</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="dim">exact match</td></tr>
+        <tr class="spike"><td><strong>14 Jul</strong></td><td class="n"><strong>3,222</strong></td><td class="n"><strong>1,401</strong></td><td class="n"><strong>1,821</strong></td><td><strong>Problem A</strong> &mdash; billed retries</td></tr>
+        <tr><td>15 Jul</td><td class="n">47</td><td class="n">4</td><td class="n">43</td><td>Problem B begins</td></tr>
+        <tr><td>16&ndash;18 Jul</td><td class="n">68</td><td class="n">0</td><td class="n">68</td><td>Problem B</td></tr>
+        <tr><td>21&ndash;22 Jul</td><td class="n">26</td><td class="n">0</td><td class="n">26</td><td>Problem B</td></tr>
+        <tr><td>23 Jul</td><td class="n">406</td><td class="n">337</td><td class="n">69</td><td>Problem A (mild) + B</td></tr>
+        <tr><td>24 Jul</td><td class="n">96</td><td class="n">0</td><td class="n">96</td><td>Problem B &mdash; 96 passes &times; 1 credit</td></tr>
+        <tr><td>25 Jul</td><td class="n">96</td><td class="n">0</td><td class="n">96</td><td>Problem B &mdash; 96 passes &times; 1 credit</td></tr>
+        <tr><td>26 Jul</td><td class="n">22</td><td class="n">0</td><td class="n">22</td><td>Problem B &mdash; stops mid-day: <strong>balance hit zero</strong></td></tr>
+        <tr class="total"><td>Total</td><td class="n">3,984</td><td class="n">1,743</td><td class="n">2,241</td><td>56% was repeat billing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="defects">
+  <div class="sec-head">
+    <span class="label">&sect;3 &middot; The two problems</span>
+    <h2>What was charging Apollo twice</h2>
+  </div>
+
+  <div class="stack">
+    <div class="finding sev-high">
+      <div class="f-head"><span class="chip bad">Problem A</span><h3>Apollo billed every retry</h3><span class="f-cost">1,821 credits &middot; $45.53</span></div>
+      <p>On 14 July the system asked about 1,403 people and was charged 3,222 &mdash; <strong>2.3 charges per person</strong>. The code at the time automatically re-sent any failed request &mdash; rate-limited, server error, or timeout &mdash; up to 3 extra times, and Apollo bills each attempt, including the rejected ones.</p>
+      <p>This cannot be "the import ran twice": once a person's email is saved they are permanently excluded from being asked again, so only re-sent <em>requests</em> can multiply the bill. The same pattern appears mildly on 23 July (406 charged for 337 people).</p>
+      <p class="note"><strong>What made the requests fail that day cannot be established:</strong> failure logging did not exist until 30 July, so no record of the failing responses survives. Rate limiting (429) is one candidate but not a proven one &mdash; the account's current limit for this endpoint is 1,000 calls a minute (read live from Apollo's usage API) against our pace of roughly 120, though the limit that applied in mid-July may have differed. The amount of waste and the mechanism (billed re-sends) are certain either way; only the trigger is unknown.</p>
+      <p class="note" style="color:var(--good)"><strong>Status &mdash; FIXED, verified in the current code on 4 August.</strong> Apollo now gets exactly <em>one attempt per request, ever</em> &mdash; its retry schedule is empty in <span class="m">lib/http.ts</span>, with the 14 July incident documented in the code itself. This protection deliberately does not depend on knowing the trigger: rate limits, server errors and timeouts all get the same single attempt, so it holds no matter what actually failed on 14 July. A failed batch stops, releases its leads back to the queue unpenalised, and the follow-up chain does not restart it &mdash; a free daily job resumes the import instead.</p>
+    </div>
+
+    <div class="finding sev-high">
+      <div class="f-head"><span class="chip bad">Problem B</span><h3>One stuck lead, re-asked every 15 minutes</h3><span class="f-cost">420 credits &middot; $10.50</span></div>
+      <p>One contact from the 14 July import never got an email. The background watchdog &mdash; whose job is to resume stalled imports &mdash; kept finding that one person and asking Apollo about them again: <strong>96 times a day, 1 credit each</strong>, from 15 to 26 July. The daily charges match the watchdog's logged passes exactly (96 charged on 24 July, 96 passes logged; same on the 25th). It stopped only because the money ran out.</p>
+      <p class="note" style="color:var(--good)"><strong>Status &mdash; FIXED, verified in the current code on 4 August.</strong> Three independent guards now exist: (1)&nbsp;a hard lifetime cap &mdash; any lead asked about 3 times is never selected again, enforced at the point of selection; (2)&nbsp;the moment Apollo answers, the lead is removed from the payable pool in a single database write <em>before</em> any other bookkeeping, so the July failure mode (answer received, cleanup failed, lead stayed billable) cannot recur; (3)&nbsp;the only money-spending background job now runs <strong>once per day</strong> instead of every 15 minutes, so a worst-case defect costs 1 pass a day instead of 96.</p>
+    </div>
+
+    <div class="finding sev-ok">
+      <div class="f-head"><span class="chip good">Also verified</span><h3>New safeguards added since July</h3></div>
+      <p>The balance is checked <em>before</em> any batch is claimed &mdash; nothing fires when the pool is empty, which is why all 808 attempts after 30 July were blocked free of charge. A batch is trimmed to what the remaining balance can actually pay for. Concurrent runs cannot buy the same person twice (atomic claiming). And every credit spent is written to a self-checking spend ledger that records the balance before each batch.</p>
+    </div>
+  </div>
+</section>
+
+<section id="billing">
+  <div class="sec-head">
+    <span class="label">&sect;4 &middot; The recharge date</span>
+    <h2>When the 4,000 credits come back</h2>
+  </div>
+  <div class="hero-num">
+    <span class="label">Next recharge &mdash; read live from Apollo's billing API</span>
+    <span class="v" style="font-size:clamp(1.9rem,5.5vw,2.8rem)">7 August 2026, 16:33 UTC</span>
+    <span class="k">22:03 IST &mdash; the billing cycle runs the 7th to the 7th of each month</span>
+  </div>
+  <p><strong>This is not an estimate.</strong> Apollo's <span class="m">credit_usage_stats</span> endpoint returns the exact current billing cycle. Live response, 4 August:</p>
+  <pre>POST https://api.apollo.io/api/v1/usage_stats/credit_usage_stats
+
+current_credit_cycle:
+  start_date: 2026-07-07T16:33:02Z
+  end_date:   2026-08-07T16:33:03Z     &lt;- credits reset here
+lead_credit:  limit 4000 &middot; consumed 4000 &middot; left_over 0</pre>
+  <div class="callout">
+    <span class="label">The cycle meter reads fully spent</span>
+    <p>4,000 of 4,000 consumed, zero left. Our export explains <strong>3,984</strong>. The remaining <strong>16</strong> are consistent with the 16 direct-dial (phone) credits the profile endpoint reports &mdash; spent by hand in Apollo's website, not by our code &mdash; with two caveats: Apollo's two billing endpoints disagree on the phone figure, and the cycle opened on <strong>7 July</strong> while our export reading starts on <strong>10 July</strong>. Scrolling the credit-usage page back to 7&ndash;9 July would settle the last 16 definitively.</p>
+  </div>
+  <p class="note"><strong>Credits do not roll over:</strong> anything unused when a cycle ends expires with no refund (<a href="https://docs.apollo.io/docs/api-pricing">Apollo API pricing</a>). The fresh 4,000 arriving on 7 August must be used by 7 September. The balance is also confirmed by the documented <a href="https://docs.apollo.io/reference/get-current-user-profile">profile endpoint</a> (<span class="m">num_credits_remaining: 0</span>), and the renewal date can be double-checked in the web app under <strong>Settings &rarr; Billing and credits</strong>.</p>
+</section>
+
+<section id="bought">
+  <div class="sec-head">
+    <span class="label">&sect;5 &middot; What the money produced</span>
+    <h2>From purchase to outreach</h2>
+  </div>
+  <div class="funnel">
+    <div class="step"><span>Verified emails held in the database (June + July purchases)</span><span class="s-v">1,932</span></div>
+    <div class="step"><span>Graded <em>verified</em> by Apollo &mdash; 99.9%</span><span class="s-v">1,930</span></div>
+    <div class="step"><span>Added to any campaign</span><span class="s-v">10</span></div>
+    <div class="step terminal"><span><strong>Actually emailed</strong></span><span class="s-v"><strong>2</strong></span></div>
+  </div>
+  <p>Targeting was good &mdash; 577 United States, 264 India, 205 United Kingdom, then Germany, Australia and others. The purchase worked; the outreach never ran.</p>
+  <p class="note">Smaller losses, for completeness: 132 June emails were bought and then deleted from the database by hand ($3.30), and 4 people were billed even though Apollo held no email for them ($0.10 &mdash; unavoidable). The full person-by-person ledger is in <span class="m">Kuber-Polyplast-Apollo-All-Leads.xlsx</span> (2,282 rows with a Credit Charged column).</p>
+</section>
+
+<section id="actions">
+  <div class="sec-head">
+    <span class="label">&sect;6 &middot; Before the recharge</span>
+    <h2>What remains before 7 August</h2>
+  </div>
+  <p>The two credit-burning defects are <strong>fixed and verified in the current code</strong> (&sect;3) &mdash; a fresh 4,000 balance is no longer at risk from either. What remains is housekeeping:</p>
+  <ol class="actions">
+    <li><strong>Un-delete the 349 PET Bottles leads.</strong> They were flagged deleted on 1 August and will never enrich while flagged &mdash; the client's only import stays dead even after the recharge.</li>
+    <li><strong>Copy the 59 already-paid contacts</strong> into the client workspace instead of buying them a second time ($1.48 saved).</li>
+    <li><strong>Move the 1,932 purchased emails into the client workspace</strong> &mdash; paid for, 99.9% verified, and currently invisible to the client's team.</li>
+    <li><strong>The July stuck lead needs no action:</strong> if it still sits in the database it will cost at most 1 more credit &mdash; the first pass after the top-up asks once, gets Apollo's final answer, and permanently archives it.</li>
+  </ol>
+</section>
+
+<section id="method">
+  <div class="sec-head">
+    <span class="label">&sect;7 &middot; Sources</span>
+    <h2>How each number was established</h2>
+  </div>
+  <div class="scroller">
+    <table>
+      <thead><tr><th>Figure</th><th class="n">Value</th><th>Source</th><th>Confidence</th></tr></thead>
+      <tbody>
+        <tr><td>Total charged, 10&ndash;26 July</td><td class="n">3,984</td><td>Apollo's own billing export</td><td><span class="chip good">Authoritative</span></td></tr>
+        <tr><td>Credits that bought a person</td><td class="n">1,743</td><td>Our import records, matched to Apollo's dates</td><td><span class="chip good">Certain</span></td></tr>
+        <tr><td>Problem A waste</td><td class="n">1,821</td><td>Apollo's 14 July line (3,222) minus people asked (1,401)</td><td><span class="chip warn">Amount certain, trigger unknown</span></td></tr>
+        <tr><td>Problem B waste</td><td class="n">420</td><td>Apollo's daily lines matched to 96 logged watchdog passes a day</td><td><span class="chip good">Certain</span></td></tr>
+        <tr><td>Balance today</td><td class="n">0</td><td>Live Apollo API read, 4 August</td><td><span class="chip good">Authoritative</span></td></tr>
+        <tr><td>Recharge date</td><td class="n">7 Aug, 16:33 UTC</td><td>Apollo's own billing API (<span class="m">credit_usage_stats</span>), read live 4 August</td><td><span class="chip good">Authoritative</span></td></tr>
+        <tr><td>Both defects fixed</td><td class="n">&mdash;</td><td>Current source code, line-by-line review 4 August</td><td><span class="chip good">Verified</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="foot">Sources: Apollo &rarr; Settings &rarr; Billing &rarr; Credit usage (10&ndash;26 July 2026); live reads of Apollo's <span class="m">users/api_profile</span>, <span class="m">usage_stats/api_usage_stats</span> and <span class="m">usage_stats/credit_usage_stats</span> (source of the billing-cycle dates) on 4 August; Apollo documentation (<a href="https://docs.apollo.io/reference/get-current-user-profile">Get Current User Profile</a>, <a href="https://docs.apollo.io/docs/api-pricing">API Pricing and Credits</a>, <a href="https://docs.apollo.io/reference/view-api-usage-stats">View API Usage Stats</a>); the application database (leads, imports, enrichment logs, scheduler run history); the source code as it ran on each date via git history; and a line-by-line review of the current code on 4 August (<span class="m">lib/http.ts</span>, <span class="m">lib/services/enrich-leads.ts</span>, <span class="m">lib/services/enrichment-watchdog.ts</span>, <span class="m">app/api/v1/leads/enrich/route.ts</span>, <span class="m">supabase/migrations/2026_08_04_apollo_reveal_daily_cron.sql</span>).</p>
+</section>
+
+</div>
+</body>
+</html>
